@@ -55,23 +55,25 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
     const icoMaterial = new THREE.MeshStandardMaterial({
       color: currentColors.wire,
       wireframe: true,
-      roughness: 0.2,
-      metalness: 0.8,
+      roughness: 0.1,
+      metalness: 0.9,
     });
     const icosahedron = new THREE.Mesh(icoGeometry, icoMaterial);
     scene.add(icosahedron);
 
-    // Glowing Inner Core
-    const coreGeometry = new THREE.SphereGeometry(1.2, 32, 32);
-    const coreMaterial = new THREE.MeshStandardMaterial({
+    // Dynamic Central Node
+    const nodeGeo = new THREE.OctahedronGeometry(1.0, 0);
+    const nodeMat = new THREE.MeshPhysicalMaterial({
       color: currentColors.core,
       emissive: currentColors.core,
-      emissiveIntensity: 0.6,
+      emissiveIntensity: 2.0,
       roughness: 0.1,
-      metalness: 0.5,
+      metalness: 0.9,
+      transmission: 0.5,
+      thickness: 1.0,
     });
-    const innerCore = new THREE.Mesh(coreGeometry, coreMaterial);
-    scene.add(innerCore);
+    const centralNode = new THREE.Mesh(nodeGeo, nodeMat);
+    scene.add(centralNode);
 
     // Particle Field
     const particleCount = 800;
@@ -138,7 +140,7 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
       const delta = 0.01 * rotationSpeed;
       icosahedron.rotation.x += delta * 0.8;
       icosahedron.rotation.y += delta;
-      innerCore.rotation.y -= delta * 1.2;
+      centralNode.rotation.y -= delta * 1.2;
       particleField.rotation.y += delta * 0.2;
 
       renderer.render(scene, camera);
@@ -157,8 +159,8 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
       }
       icoGeometry.dispose();
       icoMaterial.dispose();
-      coreGeometry.dispose();
-      coreMaterial.dispose();
+      nodeGeo.dispose();
+      nodeMat.dispose();
       particleGeometry.dispose();
       particleMaterial.dispose();
       renderer.dispose();
@@ -166,18 +168,18 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
   }, [rotationSpeed, selectedTheme]);
 
   return (
-    <div className="spatial-core-page">
-      <div ref={mountRef} className="canvas-container" />
+    <div className="spatial-core-page" style={{ position: 'relative', width: '100%', minHeight: '600px', display: 'flex', boxSizing: 'border-box' }}>
+      <div ref={mountRef} className="canvas-container" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 1 }} />
       
-      <div className="spatial-overlay">
-        <div className="spatial-hero-left">
+      <div className="spatial-overlay" style={{ position: 'relative', zIndex: 10, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2rem', boxSizing: 'border-box', gap: '2rem' }}>
+        <div className="spatial-hero-left" style={{ maxWidth: '520px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="badge">
             <Zap size={14} /> Next-Gen 3D WebGL Spatial Core
           </div>
-          <h1>
-            Architecting <span>Autonomous</span> AI Workflows
-          </h1>
-          <p>
+          <h3 style={{ fontSize: '2.5rem', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.03em', color: '#fff' }}>
+            Architecting <span className="text-gradient">Autonomous</span> AI Workflows
+          </h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', lineHeight: 1.6 }}>
             Experience multi-tenant neural orchestration in immersive real-time 3D space. High-performance inference pipelines tailored for enterprise intelligence.
           </p>
 
@@ -220,7 +222,7 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="spatial-panel-right glass-panel">
+        <div className="spatial-panel-right glass-panel" style={{ width: '380px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '1.75rem', borderRadius: '20px', boxSizing: 'border-box', background: 'rgba(15, 17, 23, 0.85)', backdropFilter: 'blur(20px)' }}>
           <div className="panel-header">
             <h3>Spatial Telemetry</h3>
             <Activity size={18} color="#22d3ee" />
@@ -255,3 +257,5 @@ export const SpatialCore: React.FC<SpatialCoreProps> = ({ onNavigate }) => {
     </div>
   );
 };
+
+export default SpatialCore;

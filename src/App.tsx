@@ -5,7 +5,6 @@ import { SystemArchitecture } from './components/SystemArchitecture';
 import { SupernovaSpace3D } from './components/SupernovaSpace3D';
 import { LivingRagPipeline } from './components/LivingRagPipeline';
 import { PipelineGuardians } from './components/PipelineGuardians';
-import { AnalyticsCharts } from './components/AnalyticsCharts';
 import { Box, Terminal, Layers, Sparkles, Compass } from 'lucide-react';
 import './App.css';
 
@@ -21,7 +20,6 @@ export function App() {
       const progress = currentScrollY / maxScroll;
       setScrollProgress(progress);
 
-      // Auto-hide header when scrolled down past 40px
       if (currentScrollY > 40) {
         setIsHeaderVisible(false);
       } else {
@@ -38,13 +36,14 @@ export function App() {
     setTimeout(() => setIsExecutingQuery(false), 4500);
   };
 
-  const getStageStyle = (startProg: number, endProg: number) => {
+  const getStageStyle = (startProg: number, endProg: number, stageIdx: number = 0) => {
     const stageWidth = endProg - startProg;
     const relativeProgress = (scrollProgress - startProg) / stageWidth;
     const clamped = Math.max(0, Math.min(1, relativeProgress));
     
-    const scale = 0.7 + clamped * 0.3;
-    const opacity = clamped < 0.05 ? clamped * 20 : clamped > 0.95 ? (1 - clamped) * 20 : 1;
+    const scale = 0.85 + clamped * 0.15;
+    const fadeOutThreshold = stageIdx === 0 ? 0.99 : 0.95;
+    const opacity = clamped < 0.05 ? clamped * 20 : clamped > fadeOutThreshold ? (1 - clamped) / (1 - fadeOutThreshold) : 1;
 
     return {
       transform: `scale(${scale})`,
@@ -53,12 +52,28 @@ export function App() {
     };
   };
 
+  const solidGlassStyle = {
+    background: 'rgba(2, 6, 23, 0.9)',
+    backdropFilter: 'blur(24px)',
+    WebkitBackdropFilter: 'blur(24px)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    borderRadius: '24px',
+    padding: '3rem',
+    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+    width: '100%',
+    maxWidth: '1200px',
+    margin: '0 auto',
+    position: 'relative' as const,
+    zIndex: 20,
+    boxSizing: 'border-box' as const,
+  };
+
   return (
-    <div className="app-root" style={{ position: 'relative', width: '100%', minHeight: '400vh' }}>
-      {/* 3D Illuminated Data City & US-to-Ljubljana Particle Constellation */}
+    <div className="app-root" style={{ position: 'relative', width: '100%', minHeight: '650vh', backgroundColor: '#020308' }}>
+      {/* 3D Dark-Glass & Fiber-Optic Data Architecture Background */}
       <SupernovaSpace3D />
 
-      {/* 1. Transparent Auto-Hiding Header */}
+      {/* Transparent Auto-Hiding Header */}
       <nav
         className="navbar"
         style={{
@@ -66,11 +81,11 @@ export function App() {
           top: 0,
           left: 0,
           right: 0,
-          height: '72px',
-          background: 'transparent',
-          backdropFilter: 'none',
-          WebkitBackdropFilter: 'none',
-          borderBottom: 'none',
+          height: '80px',
+          background: isHeaderVisible ? 'rgba(2, 6, 23, 0.85)' : 'transparent',
+          backdropFilter: isHeaderVisible ? 'blur(20px)' : 'none',
+          WebkitBackdropFilter: isHeaderVisible ? 'blur(20px)' : 'none',
+          borderBottom: isHeaderVisible ? '1px solid rgba(255,255,255,0.1)' : 'none',
           boxShadow: 'none',
           display: 'flex',
           alignItems: 'center',
@@ -79,87 +94,84 @@ export function App() {
           zIndex: 1000,
           transform: isHeaderVisible ? 'translateY(0)' : 'translateY(-100%)',
           opacity: isHeaderVisible ? 1 : 0,
-          transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
         <div className="nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <div style={{
-            width: 38,
-            height: 38,
-            borderRadius: 12,
+            width: 40,
+            height: 40,
+            borderRadius: '10px',
             background: 'linear-gradient(135deg, #c084fc, #22d3ee)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#0a0b10',
-            boxShadow: '0 0 25px rgba(192, 132, 252, 0.5)'
+            color: '#020308',
+            boxShadow: '0 0 30px rgba(192, 132, 252, 0.5)'
           }}>
-            <Sparkles size={20} />
+            <Sparkles size={22} strokeWidth={2.5} />
           </div>
-          <span style={{ color: '#fff', fontWeight: 800, letterSpacing: '0.5px' }}>Clever Craft MCP Studio</span>
+          <span style={{ color: '#fff', fontWeight: 800, letterSpacing: '-0.02em', fontSize: '1.4rem' }}>CLEVER CRAFT</span>
         </div>
 
-        <div className="nav-links" style={{ background: 'rgba(10, 11, 16, 0.4)', backdropFilter: 'blur(16px)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', padding: '0.4rem' }}>
-          <a href="#stage1" className="nav-btn active">
-            <Compass size={16} /> 01. Data & MCP Studio
-          </a>
-          <a href="#stage2" className="nav-btn">
-            <Box size={16} /> 02. Spatial Core
-          </a>
-          <a href="#stage3" className="nav-btn">
-            <Terminal size={16} /> 03. Living RAG Pipeline
-          </a>
-          <a href="#stage4" className="nav-btn">
-            <Layers size={16} /> 04. Zero-Trust Guardians
-          </a>
+        <div className="nav-links" style={{ background: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(16px)', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.1)', padding: '0.4rem' }}>
+          {[
+            { id: 'stage1', label: 'MCP Studio', icon: Compass },
+            { id: 'stage2', label: 'Spatial Core', icon: Box },
+            { id: 'stage3', label: 'RAG Pipeline', icon: Terminal },
+            { id: 'stage4', label: 'Guardians', icon: Layers },
+          ].map((link, idx) => {
+            const isActive = scrollProgress >= idx * 0.25 && scrollProgress < (idx + 1) * 0.25;
+            return (
+              <a key={link.id} href={`#${link.id}`} className={`nav-btn ${isActive ? 'active' : ''}`} style={{ textDecoration: 'none' }}>
+                <link.icon size={16} /> {link.label}
+              </a>
+            );
+          })}
         </div>
 
         <div className="nav-actions">
-          <div className="status-indicator" style={{ background: 'rgba(34, 211, 238, 0.1)', color: '#22d3ee', border: '1px solid rgba(34, 211, 238, 0.3)' }}>
-            <span className="status-dot" style={{ backgroundColor: '#22d3ee', boxShadow: '0 0 10px #22d3ee' }} />
-            <span>clever_craft Active</span>
+          <div className="status-indicator" style={{ background: 'rgba(34, 211, 238, 0.1)', color: '#22d3ee', border: '1px solid rgba(34, 211, 238, 0.3)', padding: '0.5rem 1rem' }}>
+            <span className="status-dot" style={{ backgroundColor: '#22d3ee', boxShadow: '0 0 12px #22d3ee' }} />
+            <span style={{ fontWeight: 700, letterSpacing: '0.5px' }}>v2026.4.1 ACTIVE</span>
           </div>
         </div>
       </nav>
 
       {/* Main Container with 4 Distinct Scroll-Zoom Stages */}
-      <main className="main-container" style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column' }}>
+      <main className="main-container" style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '25vh' }}>
         
-        {/* STAGE 1 (0% - 25% Scroll): Full-Screen Data & MCP Studio + Intent Console & Analytics Charts */}
-        <section id="stage1" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '6rem 2rem 4rem', boxSizing: 'border-box' }}>
-          <div style={getStageStyle(0.0, 0.28)}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(192, 132, 252, 0.15)', color: '#c084fc', padding: '0.5rem 1.25rem', borderRadius: '30px', border: '1px solid rgba(192, 132, 252, 0.4)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                <Sparkles size={14} /> Stage 01 • Enterprise Data & MCP Orchestration Studio
+        {/* STAGE 1: Full-Screen Data & MCP Studio */}
+        <section id="stage1" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '140px 20px', boxSizing: 'border-box' }}>
+          <div style={{ ...solidGlassStyle, ...getStageStyle(0.0, 0.25, 0) }}>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(192, 132, 252, 0.1)', color: '#c084fc', padding: '0.6rem 1.4rem', borderRadius: '40px', border: '1px solid rgba(192, 132, 252, 0.3)', fontSize: '0.8rem', fontWeight: 700, marginBottom: '1.2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                <Sparkles size={14} /> 01 • Enterprise Intelligence Core
               </div>
-              <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: 800, color: '#fff', marginBottom: '1rem', lineHeight: 1.1, textShadow: '0 0 40px rgba(192,132,252,0.4)' }}>
-                Clever Craft Intelligence Core
+              <h1 className="text-gradient" style={{ fontSize: 'clamp(2.5rem, 5vw, 4.2rem)', fontWeight: 900, marginBottom: '1rem', lineHeight: 1.1, letterSpacing: '-0.04em' }}>
+                Infinite Data Orchestration & MCP Studio
               </h1>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '750px', margin: '0 auto', lineHeight: 1.6 }}>
-                Orchestrating Model Context Protocol (MCP) data pipelines, Workato & Impartner integrations, and sub-20ms vector retrieval for Clever Craft.
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.15rem', maxWidth: '800px', margin: '0 auto', lineHeight: 1.6 }}>
+                High-performance MCP data pipelines connecting legacy ERP/CRM systems to real-time AI agency, maintaining sub-20ms retrieval SLAs.
               </p>
             </div>
 
             <IntentConsole onExecuteQuery={handleExecuteQuery} />
-            
-            <div style={{ marginTop: '2.5rem' }}>
-              <AnalyticsCharts />
-            </div>
           </div>
         </section>
 
-        {/* STAGE 2 (25% - 50% Scroll): Spatial Architecture & 3D Glass Cubes Core */}
-        <section id="stage2" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '6rem 2rem 4rem', boxSizing: 'border-box' }}>
-          <div style={getStageStyle(0.25, 0.55)}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(34, 211, 238, 0.15)', color: '#22d3ee', padding: '0.5rem 1.25rem', borderRadius: '30px', border: '1px solid rgba(34, 211, 238, 0.4)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                <Box size={14} /> Stage 02 • Spatial Aperture & Architectural Core
+        {/* STAGE 2: Spatial Architecture */}
+        <section id="stage2" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '140px 20px', boxSizing: 'border-box' }}>
+          <div style={{ ...solidGlassStyle, ...getStageStyle(0.25, 0.5, 1) }}>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(34, 211, 238, 0.1)', color: '#22d3ee', padding: '0.6rem 1.4rem', borderRadius: '40px', border: '1px solid rgba(34, 211, 238, 0.3)', fontSize: '0.8rem', fontWeight: 700, marginBottom: '1.2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                <Box size={14} /> 02 • Spatial Data Architecture
               </div>
-              <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>
-                Spatial Data Core & MCP Orchestration
+              <h2 style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 900, color: '#fff', marginBottom: '1rem', letterSpacing: '-0.03em' }}>
+                Multi-Tenant Data Residency
               </h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '700px', margin: '0 auto', lineHeight: 1.6 }}>
-                Multi-tenant data residency connecting US and Ljubljana hubs with deterministic JSON contracts and secure SQLite isolation.
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.15rem', maxWidth: '750px', margin: '0 auto', lineHeight: 1.6 }}>
+                Deterministic JSON contracts and secure SQLite isolation connecting US and Ljubljana hubs with millisecond precision.
               </p>
             </div>
 
@@ -167,18 +179,18 @@ export function App() {
           </div>
         </section>
 
-        {/* STAGE 3 (50% - 75% Scroll): Living Behind-the-Scenes RAG Motion Pipeline */}
-        <section id="stage3" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '6rem 2rem 4rem', boxSizing: 'border-box' }}>
-          <div style={getStageStyle(0.52, 0.82)}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', padding: '0.5rem 1.25rem', borderRadius: '30px', border: '1px solid rgba(56, 189, 248, 0.4)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                <Terminal size={14} /> Stage 03 • Living Behind-the-Scenes RAG Motion Pipeline
+        {/* STAGE 3: Living RAG Motion Pipeline */}
+        <section id="stage3" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '140px 20px', boxSizing: 'border-box' }}>
+          <div style={{ ...solidGlassStyle, ...getStageStyle(0.5, 0.75, 2) }}>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(56, 189, 248, 0.1)', color: '#38bdf8', padding: '0.6rem 1.4rem', borderRadius: '40px', border: '1px solid rgba(56, 189, 248, 0.3)', fontSize: '0.8rem', fontWeight: 700, marginBottom: '1.2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                <Terminal size={14} /> 03 • Living Motion Pipeline
               </div>
-              <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>
-                Active Motion Pipeline & Cute JSON Transit
+              <h2 style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 900, color: '#fff', marginBottom: '1rem', letterSpacing: '-0.03em' }}>
+                Real-Time Query Transit
               </h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '700px', margin: '0 auto', lineHeight: 1.6 }}>
-                Watch live query execution as cute living JSON payloads traverse glowing tracks from Browser through FastAPI, Pydantic validation, Gemini embeddings, and SQLite multi-tenant isolation.
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.15rem', maxWidth: '750px', margin: '0 auto', lineHeight: 1.6 }}>
+                Watch sovereign data payloads traverse glowing tracks from Browser through Gemini embeddings to secure tenant-isolated storage.
               </p>
             </div>
 
@@ -186,24 +198,23 @@ export function App() {
           </div>
         </section>
 
-        {/* STAGE 4 (75% - 100% Scroll): Pipeline Guardians & System Architecture */}
-        <section id="stage4" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '6rem 2rem 6rem', boxSizing: 'border-box' }}>
-          <div style={getStageStyle(0.78, 1.0)}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(74, 222, 128, 0.15)', color: '#4ade80', padding: '0.5rem 1.25rem', borderRadius: '30px', border: '1px solid rgba(74, 222, 128, 0.4)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                <Layers size={14} /> Stage 04 • Zero-Trust Guardians & File Guardians
+        {/* STAGE 4: Pipeline Guardians & System Architecture */}
+        <section id="stage4" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '140px 20px', boxSizing: 'border-box' }}>
+          <div style={{ ...solidGlassStyle, ...getStageStyle(0.75, 1.0, 3) }}>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(74, 222, 128, 0.1)', color: '#4ade80', padding: '0.6rem 1.4rem', borderRadius: '40px', border: '1px solid rgba(74, 222, 128, 0.3)', fontSize: '0.8rem', fontWeight: 700, marginBottom: '1.2rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                <Layers size={14} /> 04 • Zero-Trust Compliance
               </div>
-              <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>
-                Zero-Trust Security & Token-Saving Guardians
+              <h2 style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.5rem)', fontWeight: 900, color: '#fff', marginBottom: '1rem', letterSpacing: '-0.03em' }}>
+                Enterprise Security Mesh
               </h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', maxWidth: '700px', margin: '0 auto', lineHeight: 1.6 }}>
-                Our 5 living file & shield guardians actively intercept prompt injection, audit SQL boundaries, and enforce fail-closed compliance across all enterprise tenants.
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.15rem', maxWidth: '750px', margin: '0 auto', lineHeight: 1.6 }}>
+                Active file & shield guardians intercepting prompt injection and enforcing fail-closed compliance across all enterprise tenants.
               </p>
             </div>
 
-            <PipelineGuardians />
-
-            <div style={{ marginTop: '3rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+              <PipelineGuardians />
               <SystemArchitecture />
             </div>
           </div>
@@ -215,54 +226,35 @@ export function App() {
       <footer style={{
         position: 'relative',
         zIndex: 20,
-        background: 'rgba(10, 11, 16, 0.9)',
-        backdropFilter: 'blur(20px)',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-        padding: '2.5rem 2rem',
+        background: 'rgba(2, 3, 8, 0.95)',
+        backdropFilter: 'blur(32px)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+        padding: '4rem 2rem',
         textAlign: 'center',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '1rem',
+        gap: '1.5rem',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <span style={{ color: '#fff', fontSize: '0.95rem', fontWeight: 600, fontFamily: 'var(--font-sans)' }}>
-            Architected & Engineered by Rajveer Singh Sethi • Applied AI & Spatial Systems
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <span style={{ color: '#fff', fontSize: '1rem', fontWeight: 600 }}>
+            Architected by Rajveer Singh Sethi • Applied AI & Spatial Systems
           </span>
-          <span style={{ color: 'var(--text-secondary)', fontSize: '0.90rem' }}>|</span>
-          <a
-            href="https://github.com/rajveersciai-web"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: '#22d3ee', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 500 }}
-          >
-            GitHub
-          </a>
-          <span style={{ color: 'var(--text-secondary)' }}>•</span>
-          <a
-            href="https://www.linkedin.com/in/rajveer-singh-sethi-073783438/"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: '#c084fc', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 500 }}
-          >
-            LinkedIn
-          </a>
+          <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
+          <a href="https://github.com/rajveersciai-web" target="_blank" rel="noopener noreferrer" style={{ color: '#22d3ee', textDecoration: 'none', fontWeight: 600 }}>GITHUB</a>
+          <a href="https://www.linkedin.com/in/rajveer-singh-sethi-073783438/" target="_blank" rel="noopener noreferrer" style={{ color: '#c084fc', textDecoration: 'none', fontWeight: 600 }}>LINKEDIN</a>
         </div>
         <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.4rem',
-          background: 'rgba(34, 211, 238, 0.08)',
-          border: '1px solid rgba(34, 211, 238, 0.25)',
-          padding: '0.3rem 0.9rem',
-          borderRadius: '20px',
+          background: 'rgba(34, 211, 238, 0.1)',
+          border: '1px solid rgba(34, 211, 238, 0.3)',
+          padding: '0.5rem 1.5rem',
+          borderRadius: '30px',
           color: '#22d3ee',
-          fontSize: '0.75rem',
-          fontFamily: 'var(--font-mono)',
-          letterSpacing: '0.5px',
-          textTransform: 'uppercase',
+          fontSize: '0.8rem',
+          fontWeight: 700,
+          letterSpacing: '1px'
         }}>
-          Built exclusively for C lever Craft
+          BUILT EXCLUSIVELY FOR CLEVER CRAFT
         </div>
       </footer>
     </div>
